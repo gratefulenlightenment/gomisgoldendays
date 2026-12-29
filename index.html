@@ -9,7 +9,8 @@
 <title>Senior Dog Care, from Life with Gomi | Gomi's Golden Days</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Poppins:wght@300;400;500;600&display=optional" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Poppins:wght@300;400;500;600&display=optional" rel="stylesheet" media="print" onload="this.onload=null;this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Poppins:wght@300;400;500;600&display=optional" rel="stylesheet"></noscript>
 
 <!-- SEO / Social -->
 <meta name="description" content="Practical senior dog care guides, firsthand family observations, and free tools for care notes, treat budgets, and dog age — from life with Gomi.">
@@ -86,7 +87,7 @@
   }
 
   *{margin:0;padding:0;box-sizing:border-box;}
-  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth;}}
   picture{display:contents;}
   source{display:none;}
   .skip-link{
@@ -296,7 +297,7 @@
     background:linear-gradient(145deg,rgba(201,162,75,.12),rgba(216,180,166,.13));
     border:1px solid rgba(201,162,75,.28);
   }
-  .calculator-result.show{display:block;animation:goldenReveal .38s ease-out;}
+  .calculator-result.show{display:block;}
   .result-age{font-family:'Lora',serif;font-size:1.25rem;color:var(--charcoal);margin-bottom:10px;}
   .result-age strong{color:var(--ochre-deep);font-size:1.5rem;font-weight:600;}
   .result-message{font-family:'Lora',serif;font-size:1.75rem;font-style:italic;line-height:1.25;
@@ -304,7 +305,6 @@
   .result-note{font-size:.85rem;color:var(--charcoal-soft);}
   .calculator-source{text-align:center;font-size:.74rem;color:var(--charcoal-soft);margin-top:20px;line-height:1.5;}
   .calculator-source a{color:var(--charcoal-soft);}
-  @keyframes goldenReveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 
   /* ---------- CARE PREVIEW ---------- */
   .care-preview{background:var(--cream);}
@@ -578,7 +578,7 @@
       <img src="/images/calc-weigh-in.jpg" alt="Gomi sitting on a scale, mid weigh-in" width="1056" height="1400" loading="lazy" style="display:block;max-width:240px;width:100%;height:auto;margin:22px auto 0;border-radius:14px;">
     </div>
     <div class="calculator-card">
-      <form id="dog-age-form" novalidate>
+      <form id="dog-age-form" inert novalidate>
         <div class="calculator-form">
           <div class="field">
             <label for="dog-name">Dog’s name</label>
@@ -626,7 +626,7 @@
     </div>
     <div class="film-frame">
       <button class="film-play" type="button" aria-label="Play Gomi's Golden Days story film"></button>
-      <video controls playsinline preload="none" poster="images/gomi-video-poster.jpg" aria-label="Gomi's Golden Days story film">
+      <video loading="lazy" controls playsinline preload="none" poster="images/gomi-video-poster.jpg" aria-label="Gomi's Golden Days story film">
         <source src="videos/gomi-golden-days.mp4" type="video/mp4">
         Your browser does not support embedded video.
       </video>
@@ -812,102 +812,9 @@
       filmVideo.addEventListener('pause', syncFilmPlayButton);
       filmVideo.addEventListener('ended', syncFilmPlayButton);
     }
-
-    const ageTable = {
-      small:  [0,15,24,28,32,36,40,44,48,52,56,60,64,68,72,76,80,84,88,92,96],
-      medium: [0,15,24,28,33,37,42,47,51,56,60,65,69,74,78,83,87,92,96,101,105],
-      large:  [0,15,24,30,35,40,45,50,55,61,66,72,77,82,88,93,99,104,109,115,120],
-      giant:  [0,15,24,32,37,42,49,56,64,71,78,86,93,101,108,115,123]
-    };
-
-    const form = document.getElementById('dog-age-form');
-    const result = document.getElementById('dog-age-result');
-    const resultAge = document.getElementById('result-age');
-    const resultMessage = document.getElementById('result-message');
-    const yearsInput = document.getElementById('dog-years');
-    const monthsInput = document.getElementById('dog-months');
-
-    [yearsInput, monthsInput].forEach(input => {
-      input.addEventListener('focus', () => {
-        if (input.value === '0') input.value = '';
-      });
-
-      input.addEventListener('input', () => {
-        const normalized = input.value.replace(/^0+(?=\d)/, '');
-        if (input.value !== normalized) input.value = normalized;
-        input.setCustomValidity('');
-      });
-
-      input.addEventListener('blur', () => {
-        if (input.value === '') input.value = '0';
-      });
-    });
-
-    function humanAge(dogAge, size) {
-      if (dogAge <= 0.5) return dogAge * 20;
-      if (dogAge < 1) return 10 + ((dogAge - 0.5) * 10);
-
-      const table = ageTable[size];
-      const whole = Math.floor(dogAge);
-      const fraction = dogAge - whole;
-
-      if (whole < table.length - 1) {
-        return table[whole] + ((table[whole + 1] - table[whole]) * fraction);
-      }
-
-      const lastIndex = table.length - 1;
-      const yearlyRate = table[lastIndex] - table[lastIndex - 1];
-      return table[lastIndex] + ((dogAge - lastIndex) * yearlyRate);
-    }
-
-    function goldenMessage(age) {
-      if (age <= 5) return 'You’re still a baby!';
-      if (age < 10) return 'You’re still young!';
-      return 'You’re not old. You’re SUPER—and GOLDEN!';
-    }
-
-    form.addEventListener('submit', event => {
-      event.preventDefault();
-      if (yearsInput.value === '') yearsInput.value = '0';
-      if (monthsInput.value === '') monthsInput.value = '0';
-      const years = Number.parseInt(yearsInput.value, 10);
-      const months = Number.parseInt(monthsInput.value, 10);
-
-      if (
-        !Number.isInteger(years) ||
-        !Number.isInteger(months) ||
-        years < 0 ||
-        years > 30 ||
-        months < 0 ||
-        months > 11 ||
-        (years === 0 && months === 0)
-      ) {
-        yearsInput.setCustomValidity('Please enter a valid age.');
-        yearsInput.reportValidity();
-        return;
-      }
-
-      yearsInput.setCustomValidity('');
-      monthsInput.setCustomValidity('');
-
-      const dogAge = years + months / 12;
-      const name = document.getElementById('dog-name').value.trim();
-      const size = document.getElementById('dog-size').value;
-      const equivalent = Math.round(humanAge(dogAge, size));
-      const subject = name || 'Your dog';
-
-      resultAge.textContent = `${subject} is about `;
-      const ageValue = document.createElement('strong');
-      ageValue.textContent = String(equivalent);
-      resultAge.append(ageValue, document.createTextNode(' in human years.'));
-      resultMessage.textContent = goldenMessage(dogAge);
-      result.classList.remove('show');
-      void result.offsetWidth;
-      result.classList.add('show');
-      result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    });
   })();
 </script>
+<script defer src="dog-age.js"></script>
 
 </body>
 </html>

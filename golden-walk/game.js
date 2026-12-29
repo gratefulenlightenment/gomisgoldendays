@@ -29,6 +29,8 @@
   const finalScore = document.querySelector("#final-score");
   const timeProgress = document.querySelector("#time-progress");
 
+  const activeFlights = new Set();
+  let openingTimer;
   let running = false;
   let score = 0;
   let startedAt = 0;
@@ -55,7 +57,7 @@
     card.classList.add("playing");
     gomi.classList.add("walking");
     spawnBalloon(0);
-    window.setTimeout(() => spawnBalloon(0), 260);
+    openingTimer = window.setTimeout(() => spawnBalloon(0), 260);
     frameId = requestAnimationFrame(updateGame);
   }
 
@@ -74,8 +76,7 @@
     }
 
     const difficulty = getDifficulty(elapsed);
-    const activeBalloons = layer.querySelectorAll(".balloon-flight:not(.done)").length;
-    if (now - lastSpawnAt >= difficulty.spawnEvery && activeBalloons < difficulty.maxActive) {
+    if (now - lastSpawnAt >= difficulty.spawnEvery && activeFlights.size < difficulty.maxActive) {
       spawnBalloon(elapsed);
       lastSpawnAt = now;
     }
@@ -107,11 +108,18 @@
     button.className = "golden-balloon";
     button.setAttribute("aria-label", `Pop the balloon for ${data.name}`);
     button.dataset.name = data.name;
-    button.innerHTML = `<span aria-hidden="true">${data.icon}</span><span class="moment-name">${data.name}</span>`;
+    const icon = document.createElement("span");
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = data.icon;
+    const label = document.createElement("span");
+    label.className = "moment-name";
+    label.textContent = data.name;
+    button.append(icon, label);
 
     const pop = (event) => {
       event.preventDefault();
       if (!running || flight.classList.contains("done")) return;
+      activeFlights.delete(flight);
       flight.classList.add("done");
       flight.style.animationPlayState = "paused";
       button.classList.add("popped");
@@ -125,9 +133,11 @@
     button.addEventListener("click", pop, { once: true });
     flight.append(button);
     layer.append(flight);
+    activeFlights.add(flight);
 
     const timer = window.setTimeout(() => {
       if (!flight.isConnected || flight.classList.contains("done")) return;
+      activeFlights.delete(flight);
       flight.classList.add("done");
       flight.remove();
     }, duration * 1000 + 250);
@@ -217,6 +227,8 @@
 
   function stopTimers() {
     cancelAnimationFrame(frameId);
+    clearTimeout(openingTimer);
+    activeFlights.clear();
     layer.querySelectorAll(".balloon-flight").forEach((item) => clearTimeout(Number(item.dataset.timer)));
   }
 

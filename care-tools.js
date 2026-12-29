@@ -32,11 +32,13 @@ if (vetForm) {
   const status = document.querySelector('#vet-note-status');
   const copy = document.querySelector('#vet-note-copy');
   const print = document.querySelector('#vet-note-print');
+  const staleNote = 'Create a new summary after editing. Nothing is saved by this tool.';
   function clearVetNote() {
+    if (result.hidden && status.textContent === staleNote) return;
     result.hidden = true;
     output.textContent = '';
     copy.disabled = print.disabled = true;
-    status.textContent = 'Create a new summary after editing. Nothing is saved by this tool.';
+    status.textContent = staleNote;
   }
   vetForm.addEventListener('input', clearVetNote);
   vetForm.addEventListener('reset', clearVetNote);
@@ -70,11 +72,13 @@ if (treatForm) {
   const result = document.querySelector('#treat-budget-result');
   const output = document.querySelector('#treat-budget-output');
   const status = document.querySelector('#treat-budget-status');
-  const number = (value) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(value);
+  const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format;
+  const staleBudget = 'Calculate again after editing. This is arithmetic, not a feeding recommendation.';
   function clearTreatBudget() {
+    if (result.hidden && status.textContent === staleBudget) return;
     result.hidden = true;
     output.textContent = '';
-    status.textContent = 'Calculate again after editing. This is arithmetic, not a feeding recommendation.';
+    status.textContent = staleBudget;
   }
   treatForm.addEventListener('input', clearTreatBudget);
   treatForm.addEventListener('reset', clearTreatBudget);
@@ -87,7 +91,7 @@ if (treatForm) {
       rewards: field('rewards') === '' ? null : Number(field('rewards')) };
     try {
       const budget = calculateTreatBudget(values);
-      let lines = [
+      const lines = [
         'Treats and extras allowance: ' + number(budget.allowance) + ' kcal',
         'Other extras entered: ' + number(values.extras) + ' kcal',
         'Remaining allowance: ' + number(budget.remaining) + ' kcal',
