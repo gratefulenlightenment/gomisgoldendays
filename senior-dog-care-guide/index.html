@@ -20,7 +20,8 @@
 <meta name="twitter:image" content="https://gomisgoldendays.com/images/care-together.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500;600&display=optional" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500;600&display=optional" rel="stylesheet" media="print" onload="this.onload=null;this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500;600&display=optional" rel="stylesheet"></noscript>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="stylesheet" href="/page.css?v=20260816-1">
@@ -104,7 +105,10 @@
   <p class="updated">By <a href="/about/#author" rel="author">Gomi's human</a> — written from daily life with Gomi, now twelve (<a href="https://www.instagram.com/gomithesuperyorkie/">@gomithesuperyorkie</a>), not a vet's office · Last updated: November 16, 2026 · about a 12-minute read</p>
 
   <figure class="post-hero">
-    <img src="/images/care-together.jpg" alt="Gomi lying belly-up and relaxed on her owner's lap" width="1050" height="1400" loading="eager" onerror="this.closest('figure').style.display='none'">
+    <picture>
+      <source type="image/webp" media="(max-resolution: 2dppx)" srcset="/images/care-together-390.webp 390w, /images/care-together-780.webp 780w" sizes="min(92vw, 390px)">
+      <img src="/images/care-together.jpg" alt="Gomi lying belly-up and relaxed on her owner's lap" width="1050" height="1400" loading="eager" fetchpriority="high" onerror="this.closest('figure').style.display='none'">
+    </picture>
     <figcaption>Eleven years in, this was our default position — Gomi upside down on my lap, both of us doing nothing in particular. Most of "senior care" turned out to be exactly this: being around, and noticing the small stuff early.</figcaption>
   </figure>
 
